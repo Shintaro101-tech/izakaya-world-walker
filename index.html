@@ -272,6 +272,14 @@ footer{
 }
 .side{flex:1 1 0;min-width:0;font-family:var(--gothic);font-weight:600;
   font-size:clamp(10px,1vw,14px);color:rgba(240,227,196,.44);letter-spacing:.08em}
+.pooltag{
+  display:inline-block;margin-left:.8em;padding:3px 9px;border-radius:3px;
+  font-size:.88em;letter-spacing:.06em;white-space:nowrap;
+  border:1px solid rgba(255,215,160,.2);color:rgba(240,227,196,.5);
+}
+.pooltag.custom{
+  border-color:rgba(201,162,39,.6);color:#e8c760;background:rgba(201,162,39,.09);
+}
 .side.right{text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:9px}
 .side.right #statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .side button{white-space:nowrap;flex:0 0 auto}
@@ -435,6 +443,7 @@ footer{
 <footer>
   <div class="side left">
     <span id="stock"></span>
+    <span id="poolTag"></span>
     <div class="hint">Space＝回す　／　←→＝お品書き移動</div>
   </div>
   <button id="spin">回　す</button>
@@ -448,8 +457,11 @@ footer{
 <div class="modal" id="modal">
   <div class="box">
     <h3>お題の差し替え（一杯目〜三杯目）</h3>
-    <p>1行に1問。<code>日本語 | English</code> の形式で「 | 」区切りで入力してください。英語を省略すると日本語のみ表示されます。<br>
-    ※ここでの変更は<strong>このブラウザだけ</strong>に保存されます。全ルーム共通にする場合は index.html の POOL_DEFAULT を直接書き換えて再配布してください。</p>
+    <p>運営から配布されたお題リストを、<strong>まるごと貼り付けて</strong>「保存して読み込み」を押してください。<br>
+    1行に1問。<code>日本語 | English</code> の形式（「 | 」区切り）。英語を省略すると日本語のみ表示されます。<br>
+    保存するとこのブラウザにだけ記録され、GitHub には一切送信されません。<br>
+    <strong>保存後、画面左下に出る「問数」と「確認コード」が運営の指定どおりかを必ず確認してください。</strong>
+    ここが全ファシリテーターで一致していないと、部屋どうしでお題が重複することがあります。</p>
     <textarea id="editArea" spellcheck="false"></textarea>
     <div class="row">
       <button id="resetBtn">初期に戻す</button>
@@ -648,12 +660,29 @@ function seededShuffle(arr, seed){
   }
   return a;
 }
+let usingCustomPool = false;
 function loadPool(){
   try{
     const raw = store.get("iww_pool");
-    if(raw){ const p = JSON.parse(raw); if(Array.isArray(p) && p.length) return p; }
+    if(raw){
+      const p = JSON.parse(raw);
+      if(Array.isArray(p) && p.length){ usingCustomPool = true; return p; }
+    }
   }catch(e){}
+  usingCustomPool = false;
   return POOL_DEFAULT;
+}
+
+// お題リストの確認コード。全ファシリテーターがこれを突き合わせれば
+// 「同じお題を貼り付けたか」が一目でわかる（違うとルーム間の重複防止が崩れる）
+function poolCode(list){
+  let h = 0x811c9dc5;
+  const s = list.map(q => q.ja).join("\u0001");
+  for(let i = 0; i < s.length; i++){
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ("000" + h.toString(16).toUpperCase()).slice(-4);
 }
 
 let poolDeck = [], otoshiDeck = [], myAlloc = 0;
@@ -848,6 +877,12 @@ function updateControls(){
     : `予備のお題から補充中（残り ${poolDeck.length} 問）`;
   document.getElementById("statusText").textContent =
     (!state.spinning && c.type !== "shime" && drawn) ? "気に入らなければ引き直せます" : "";
+
+  const pool = loadPool(), tag = document.getElementById("poolTag");
+  tag.className = "pooltag" + (usingCustomPool ? " custom" : "");
+  tag.textContent = usingCustomPool
+    ? `お題 差し替え済み ${pool.length}問 ／ 確認コード ${poolCode(pool)}`
+    : `お題 サンプル ${pool.length}問`;
 }
 
 spinBtn.addEventListener("click", spin);
