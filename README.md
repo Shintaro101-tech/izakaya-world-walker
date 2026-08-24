@@ -1,7 +1,9 @@
 # 居酒屋わーるどうぉーかー — お題スロット
 
+**公開URL → https://shintaro101-tech.github.io/izakaya-world-walker/**
+
 ブレイクアウトルームのファシリテーターが画面共有して使う、お題抽選スロットです。
-`index.html` 1枚だけで動きます（サーバー不要・ネット不要）。
+`index.html` 1枚だけで動きます（サーバー不要）。PC・スマホ・タブレットに対応。
 
 ## 使い方
 
@@ -9,15 +11,15 @@
 
 **部屋ごとに違うURLを配ってください。** これでルーム間のお題が重複しません。
 
-```
-index.html?room=1&rooms=4
-index.html?room=2&rooms=4
-index.html?room=3&rooms=4
-index.html?room=4&rooms=4
-```
+| 部屋 | 配布するURL |
+|---|---|
+| 1 | https://shintaro101-tech.github.io/izakaya-world-walker/?room=1&rooms=4 |
+| 2 | https://shintaro101-tech.github.io/izakaya-world-walker/?room=2&rooms=4 |
+| 3 | https://shintaro101-tech.github.io/izakaya-world-walker/?room=3&rooms=4 |
+| 4 | https://shintaro101-tech.github.io/izakaya-world-walker/?room=4&rooms=4 |
 
 - `room` = その部屋の番号（1から）
-- `rooms` = ブレイクアウトルームの総数
+- `rooms` = ブレイクアウトルームの総数（部屋数を変えるときは両方の数字を合わせる）
 
 ### 操作
 
@@ -87,6 +89,7 @@ const TOTAL_ROOMS = 4;         // URLで指定しない場合の既定値
 - [ ] お題数は **部屋数 × 6問以上** あると引き直しに余裕が出ます
 - [ ] ファシリテーター全員に、自分の部屋のURLを個別に渡す
 - [ ] ブラウザを全画面表示（F11 / ⌃⌘F）にしてから画面共有
+- [ ] スマホで操作する場合は横向きだと文字が大きく出ます
 - [ ] お題リストを紙に印刷してバックアップ
 
 ## 設計メモ
@@ -99,3 +102,15 @@ const TOTAL_ROOMS = 4;         // URLで指定しない場合の既定値
 - 質問文はカードの高さに合わせて自動調整。長い質問でもはみ出しません
 - 見出し・お品書き・ボタンは明朝体、英文はゴシック体。フルHDで質問文は約67pxになります
 - `localStorage` が使えない環境（プライベートモード等）でも動作します
+- レスポンシブ対応：スマホ縦では回すボタンが画面幅いっぱい、
+  スマホ横（背の低い画面）ではお通しカードが左右2カラムに切り替わります
+
+## ⚠️ お題を差し替えるときの注意
+
+このリポジトリは **public** です。参加者から募った実際のお題をこのまま
+`POOL_DEFAULT` に書いてコミットすると、**その内容がインターネット上に公開されます**。
+
+個人的な内容が含まれる場合は、次のどちらかで運用してください。
+
+1. 当日、各ファシリテーターの画面で「お題を編集」から貼り付ける（ブラウザ内のみに保存）
+2. リポジトリを private に変更する（GitHub Pages を使うには Pro / Team プランが必要）
