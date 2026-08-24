@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>居酒屋わーるどうぉーかー</title>
+<style>
+:root{
+  --wood:#2b1d13;
+  --wood-lit:#3a2718;
+  --kon:#152238;          /* のれんの紺 */
+  --paper:#f0e3c4;        /* 生成り */
+  --paper-hi:#f7eed7;
+  --paper-lo:#e2d2ac;
+  --sumi:#241c14;
+  --aka:#c0301c;
+  --aka-dk:#7d1b0f;
+  --gold:#c9a227;
+  --gold-lt:#e8c760;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
+  --cardh:clamp(240px,50vh,530px);
+  --gothic:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#spin,.course{user-select:none;-webkit-user-select:none}
+html,body{height:100%;height:100dvh}
+body{
+  font-family:var(--mincho);
+  color:var(--paper);
+  display:flex;flex-direction:column;overflow:hidden;
+  background-color:#241810;
+  background-image:
+    /* 板の継ぎ目 */
+    repeating-linear-gradient(90deg,
+      rgba(0,0,0,.42) 0 3px, rgba(0,0,0,0) 3px 172px),
+    /* 木目 */
+    repeating-linear-gradient(88deg,
+      rgba(255,225,180,.030) 0 2px, rgba(0,0,0,.028) 2px 5px,
+      rgba(255,225,180,.014) 5px 9px, rgba(0,0,0,.020) 9px 13px),
+    radial-gradient(120% 90% at 50% 0%, #3d2a1a 0%, #241810 55%, #150e08 100%);
+}
+body::after{  /* 全体を落ち着かせる暗角 */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:40;
+  background:radial-gradient(115% 85% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%);
+}
+
+/* ================= のれん ================= */
+header{
+  flex:0 0 auto;position:relative;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg,#1d2d47 0%, var(--kon) 62%, #101b2e 100%);
+  padding:clamp(9px,1.5vh,17px) clamp(16px,2.6vw,38px) clamp(15px,2.1vh,24px);
+  display:flex;align-items:center;gap:clamp(12px,2vw,28px);
+  box-shadow:0 8px 22px rgba(0,0,0,.6);
+  transform-origin:top center;
+  animation:noren 7s ease-in-out infinite alternate;
+}
+@keyframes noren{
+  from{transform:rotate(-.16deg) translateX(-2px)}
+  to  {transform:rotate(.16deg)  translateX(2px)}
+}
+header::after{ /* のれんの切れ込み */
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:clamp(10px,1.5vh,17px);
+  background:repeating-linear-gradient(90deg,
+    var(--kon) 0 calc(20% - 3px), transparent calc(20% - 3px) 20%);
+  filter:brightness(.82);
+}
+.brand{font-size:clamp(17px,2vw,30px);letter-spacing:.1em;white-space:nowrap;color:#fff;
+  text-shadow:0 2px 4px rgba(0,0,0,.55)}
+.brand small{display:block;font-family:var(--gothic);font-size:.4em;font-weight:600;
+  color:rgba(255,255,255,.42);letter-spacing:.24em;margin-top:4px}
+
+/* 提灯 */
+.lantern{
+  position:relative;flex:0 0 auto;
+  width:clamp(30px,3.1vw,46px);height:clamp(40px,4.1vw,60px);
+  border-radius:48% / 42%;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(90,10,0,.34) 0 1px, transparent 1px 7px),
+    radial-gradient(60% 55% at 38% 34%, #ff8a5c 0%, #e0492a 42%, #a72413 100%);
+  box-shadow:0 0 20px rgba(226,88,48,.34), inset 0 -8px 14px rgba(90,10,0,.42);
+  display:flex;align-items:center;justify-content:center;
+  transform-origin:top center;
+  animation:swing 5.5s ease-in-out infinite alternate;
+  transition:box-shadow .5s;
+}
+.lantern::before,.lantern::after{
+  content:"";position:absolute;left:22%;right:22%;height:12%;
+  background:#1a1410;border-radius:2px;
+}
+.lantern::before{top:-4%}
+.lantern::after{bottom:-4%}
+.lantern span{
+  color:#2b0e06;font-size:clamp(14px,1.5vw,22px);font-weight:700;
+  text-shadow:0 1px 0 rgba(255,190,150,.34);
+}
+.lantern.l2{animation-delay:-2.6s;animation-duration:6.4s}
+@keyframes swing{from{transform:rotate(-3.2deg)}to{transform:rotate(3.2deg)}}
+body.spinning .lantern{
+  animation-duration:.85s;
+  box-shadow:0 0 40px rgba(255,140,80,.75), inset 0 -8px 14px rgba(90,10,0,.4);
+}
+.roomtag{
+  margin-left:auto;font-family:var(--gothic);font-weight:700;
+  background:linear-gradient(180deg,#d8412c,#9c2314);
+  border:1px solid rgba(255,220,180,.35);
+  color:#fff;padding:6px 15px;border-radius:3px;
+  font-size:clamp(12px,1.2vw,17px);letter-spacing:.12em;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+
+/* ================= 本日のお品書き ================= */
+.oshinagaki{
+  flex:0 0 auto;
+  padding:clamp(10px,1.7vh,20px) clamp(16px,2.6vw,38px) clamp(8px,1.2vh,14px);
+}
+.oshinagaki h2{
+  font-size:clamp(12px,1.15vw,17px);letter-spacing:.42em;color:var(--gold-lt);
+  margin-bottom:clamp(7px,1.1vh,13px);font-weight:400;
+  display:flex;align-items:center;gap:.9em;
+}
+.oshinagaki h2::after{content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,rgba(201,162,39,.5),rgba(201,162,39,0))}
+.oshinagaki h2 em{font-family:var(--gothic);font-style:normal;font-size:.62em;
+  letter-spacing:.2em;color:rgba(201,162,39,.55)}
+.courses{display:flex;gap:clamp(6px,.8vw,12px)}
+/* 木札 */
+.course{
+  flex:1 1 0;min-width:0;cursor:pointer;position:relative;text-align:center;
+  padding:clamp(8px,1.2vh,15px) 6px clamp(7px,1.1vh,13px);
+  border-radius:4px 4px 3px 3px;
+  color:var(--paper);
+  background-image:
+    repeating-linear-gradient(91deg, rgba(255,220,170,.05) 0 2px, rgba(0,0,0,.05) 2px 6px),
+    linear-gradient(180deg,#6b4a2c 0%,#5a3f26 48%,#4a331e 100%);
+  background-color:#4a331e;
+  border:1px solid rgba(255,215,160,.16);
+  box-shadow:0 3px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,225,180,.13);
+  transition:transform .12s, filter .15s;
+}
+.course:hover{filter:brightness(1.22)}
+.course .num{font-size:clamp(9px,.85vw,13px);color:var(--gold-lt);letter-spacing:.2em;opacity:.85}
+.course .ja{font-size:clamp(16px,1.85vw,28px);letter-spacing:.08em;margin-top:1px;white-space:nowrap}
+.course .en{font-family:var(--gothic);font-size:clamp(8px,.8vw,12px);font-weight:600;
+  color:rgba(240,227,196,.42);letter-spacing:.11em;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.course.done{opacity:.52}
+.course.done .num::after{content:" ✓";color:var(--gold-lt)}
+.course.active{
+  opacity:1;transform:translateY(2px);
+  background-image:
+    repeating-linear-gradient(91deg, rgba(255,220,170,.06) 0 2px, rgba(0,0,0,.05) 2px 6px),
+    linear-gradient(180deg,#d0402a 0%,#9d2214 100%);
+  border-color:var(--gold-lt);
+  box-shadow:0 1px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,200,170,.3), 0 0 16px rgba(200,48,28,.4);
+}
+.course.active .en{color:rgba(255,255,255,.62)}
+.course.active .ja{color:#fff}
+.course.active .num{color:#ffe6a8}
+.course.active .num::after{content:none}
+
+/* ================= スロット ================= */
+main{flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+  padding:clamp(8px,1.6vh,22px) clamp(16px,2.6vw,38px);min-height:0}
+.stage{width:100%;max-width:1180px;display:flex;flex-direction:column;min-height:0}
+.slot-label{
+  text-align:center;font-size:clamp(12px,1.15vw,17px);letter-spacing:.34em;
+  color:var(--gold-lt);height:1.3em;margin-bottom:clamp(7px,1.1vh,13px);opacity:.85;
+}
+/* 木枠 */
+.cabinet{
+  position:relative;padding:clamp(9px,1.2vw,16px);border-radius:8px;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,220,170,.055) 0 2px, rgba(0,0,0,.06) 2px 7px),
+    linear-gradient(180deg,#6d4a2b,#43301c 55%,#2e2013);
+  box-shadow:
+    inset 0 1px 0 rgba(255,225,185,.2), inset 0 -3px 6px rgba(0,0,0,.5),
+    0 12px 26px rgba(0,0,0,.62);
+  border:1px solid rgba(255,215,160,.15);
+}
+.cabinet.knock{animation:knock .3s ease-out}
+@keyframes knock{
+  0%{transform:translateY(-7px)}38%{transform:translateY(4px)}
+  62%{transform:translateY(-2px)}100%{transform:translateY(0)}
+}
+/* 金の内枠 */
+.cabinet::before{
+  content:"";position:absolute;inset:clamp(4px,.55vw,8px);border-radius:5px;
+  border:1px solid rgba(201,162,39,.38);pointer-events:none;z-index:4;
+}
+.frame{
+  position:relative;height:var(--cardh);overflow:hidden;border-radius:3px;
+  background:var(--paper);box-shadow:inset 0 0 30px rgba(120,85,40,.32);
+}
+.frame::before,.frame::after{content:"";position:absolute;left:0;right:0;height:13%;
+  pointer-events:none;z-index:3}
+.frame::before{top:0;background:linear-gradient(rgba(48,32,14,.36),rgba(48,32,14,0))}
+.frame::after{bottom:0;background:linear-gradient(rgba(48,32,14,0),rgba(48,32,14,.36))}
+.reel{will-change:transform}
+.reel.spinning{filter:blur(1.7px)}
+
+.card{
+  position:relative;
+  height:var(--cardh);
+  display:flex;align-items:center;justify-content:center;
+  padding:clamp(16px,2.4vh,32px) clamp(24px,3.6vw,64px);
+  color:var(--sumi);text-align:center;
+  background-image:
+    repeating-linear-gradient(97deg, rgba(150,110,50,.028) 0 3px, transparent 3px 8px),
+    radial-gradient(90% 78% at 50% 42%, var(--paper-hi) 0%, var(--paper) 58%, var(--paper-lo) 100%);
+  border-bottom:2px solid rgba(90,60,20,.14);
+}
+.card .inner{width:100%;line-height:1.36}
+.card .ja{font-size:1em;letter-spacing:.03em;font-weight:600}
+.card .en{font-family:var(--gothic);font-size:.46em;font-weight:600;color:#6a6154;
+  margin-top:.85em;line-height:1.45;letter-spacing:.005em}
+.card.placeholder .inner{opacity:.42}
+
+/* ---- 朱印 ---- */
+.seal{
+  position:absolute;right:clamp(12px,1.7vw,26px);top:clamp(12px,1.7vh,24px);
+  width:clamp(40px,3.9vw,62px);height:clamp(40px,3.9vw,62px);
+  border:3px solid var(--aka);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--aka);font-size:clamp(21px,2.2vw,36px);line-height:1;
+  letter-spacing:0;opacity:.66;transform:rotate(-7deg);padding:2px;z-index:2;
+}
+.seal.stamp{animation:stamp .34s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes stamp{
+  0%{opacity:0;transform:rotate(-7deg) scale(1.85)}
+  60%{opacity:.85;transform:rotate(-7deg) scale(.94)}
+  100%{opacity:.72;transform:rotate(-7deg) scale(1)}
+}
+
+/* ---- お通しカード ---- */
+.card.otoshi .inner{max-width:100%}
+.o-step{display:inline-flex;align-items:center;justify-content:center;
+  width:1.5em;height:1.5em;border-radius:50%;background:var(--aka);color:#fff;
+  font-size:.26em;font-weight:600;vertical-align:.55em;margin-right:.7em;
+  font-family:var(--gothic);letter-spacing:0}
+.o-lead{font-size:.56em;font-weight:600;letter-spacing:.05em}
+.o-lead-en{font-family:var(--gothic);font-size:.28em;font-weight:600;color:#6a6154;margin-top:.3em}
+.o-sub{font-size:.34em;color:#463d31;margin-top:.55em;letter-spacing:.08em}
+.o-sub-en{font-family:var(--gothic);font-size:.235em;font-weight:600;color:#7b7160;margin-top:.28em}
+.o-div{margin:.9em 0 .55em;color:#6d6047;text-align:center}
+.o-div::before{content:"";display:block;height:1px;margin:0 auto .55em;
+  background:linear-gradient(90deg,rgba(120,90,40,0),rgba(120,90,40,.45) 20%,rgba(120,90,40,.45) 80%,rgba(120,90,40,0))}
+.o-div span{font-size:.32em;letter-spacing:.1em;line-height:1.5}
+.o-div span em{font-family:var(--gothic);font-style:normal;font-size:.72em;color:#8b7f68;
+  margin-left:.7em;white-space:nowrap}
+.o-div .o-step{font-size:.78em;vertical-align:.15em;margin-right:.55em}
+.o-q{font-size:.76em;font-weight:600;letter-spacing:.02em;color:var(--aka-dk)}
+.o-q-en{font-family:var(--gothic);font-size:.32em;font-weight:600;color:#5f5749;margin-top:.5em;line-height:1.45}
+.card.otoshi.placeholder .o-q{color:#a2937a}
+
+/* ---- シメカード ---- */
+.card.shime{
+  background-image:
+    repeating-linear-gradient(97deg, rgba(150,110,50,.03) 0 3px, transparent 3px 8px),
+    radial-gradient(90% 78% at 50% 42%, #f8efd4 0%, #ecdfba 60%, #ddc999 100%);
+}
+.card.shime .ja{color:var(--aka-dk)}
+
+/* ================= コントロール ================= */
+footer{
+  flex:0 0 auto;display:flex;align-items:center;gap:14px;
+  padding:clamp(9px,1.5vh,19px) clamp(16px,2.6vw,38px) clamp(11px,1.7vh,22px);
+  border-top:1px solid rgba(255,215,160,.1);
+  background:linear-gradient(180deg, rgba(0,0,0,.16), rgba(0,0,0,.34));
+}
+.side{flex:1 1 0;min-width:0;font-family:var(--gothic);font-weight:600;
+  font-size:clamp(10px,1vw,14px);color:rgba(240,227,196,.44);letter-spacing:.08em}
+.side.right{text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.side.right #statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.side button{white-space:nowrap;flex:0 0 auto}
+.side button{
+  background:rgba(255,225,180,.05);border:1px solid rgba(255,215,160,.2);
+  color:rgba(240,227,196,.6);font-family:var(--gothic);font-weight:600;font-size:inherit;
+  letter-spacing:.08em;padding:6px 12px;border-radius:3px;cursor:pointer;
+}
+.side button:hover{color:var(--paper);border-color:rgba(255,215,160,.45)}
+.side button.off{opacity:.42}
+#spin{
+  flex:0 0 auto;font-family:var(--mincho);font-weight:600;color:#fff5e6;
+  font-size:clamp(18px,2.1vw,32px);letter-spacing:.2em;
+  padding:clamp(11px,1.6vh,19px) clamp(36px,5.2vw,86px);
+  border:1px solid rgba(255,220,180,.4);border-radius:6px;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg,#d8452c 0%,#a5230f 55%,#7d1a0b 100%);
+  box-shadow:0 5px 0 var(--aka-dk), 0 9px 18px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,200,170,.35);
+  cursor:pointer;transition:transform .07s, box-shadow .07s, filter .15s;
+  text-shadow:0 2px 3px rgba(0,0,0,.45);
+}
+#spin:hover:not(:disabled){filter:brightness(1.12)}
+#spin:active:not(:disabled){transform:translateY(5px);box-shadow:0 0 0 var(--aka-dk), 0 3px 8px rgba(0,0,0,.5)}
+#spin:disabled{
+  background-image:linear-gradient(180deg,#5b4b3c,#3b3026);
+  box-shadow:0 5px 0 #241c14;color:rgba(240,227,196,.4);cursor:default;
+  border-color:rgba(255,215,160,.12);
+}
+.hint{font-size:clamp(9px,.88vw,12px);color:rgba(240,227,196,.26);letter-spacing:.1em;margin-top:6px}
+
+/* ================= 編集モーダル ================= */
+.modal{position:fixed;inset:0;background:rgba(12,8,4,.92);display:none;
+  align-items:center;justify-content:center;z-index:50;padding:24px}
+.modal.open{display:flex}
+.modal .box{background:linear-gradient(180deg,#3a2718,#281b10);
+  border:1px solid rgba(255,215,160,.22);border-radius:8px;
+  width:min(880px,100%);max-height:88vh;display:flex;flex-direction:column;padding:26px;
+  box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.modal h3{font-size:21px;letter-spacing:.1em;color:var(--gold-lt);margin-bottom:8px;font-weight:400}
+.modal p{font-family:var(--gothic);font-size:12.5px;font-weight:600;
+  color:rgba(240,227,196,.5);line-height:1.75;margin-bottom:14px}
+.modal textarea{flex:1 1 auto;min-height:280px;background:#1a1209;color:var(--paper);
+  border:1px solid rgba(255,215,160,.18);border-radius:4px;padding:14px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.8;resize:vertical}
+.modal .row{display:flex;gap:10px;margin-top:15px;justify-content:flex-end}
+.modal .row button{font-family:var(--gothic);font-weight:700;font-size:14px;letter-spacing:.08em;
+  padding:10px 20px;border-radius:4px;cursor:pointer;
+  border:1px solid rgba(255,215,160,.2);background:none;color:rgba(240,227,196,.6)}
+.modal .row button.primary{background:linear-gradient(180deg,#c8321e,#8d2415);
+  border-color:rgba(255,200,170,.4);color:#fff}
+
+/* ================= レスポンシブ ================= */
+
+/* タブレット・小さめのウィンドウ：木札から英語表記を落とす */
+@media (max-width: 880px){
+  .course .en{display:none}
+  .oshinagaki h2 em{display:none}
+}
+
+/* スマホ（縦） */
+@media (max-width: 640px){
+  :root{--cardh:clamp(200px,52vh,470px)}
+  header{padding:8px 12px 13px;gap:10px}
+  header::after{height:9px}
+  .lantern.l2{display:none}
+  .brand{font-size:16px;letter-spacing:.06em}
+  .brand small{font-size:.42em;letter-spacing:.16em;margin-top:2px}
+  .roomtag{padding:4px 10px;font-size:11px;letter-spacing:.08em}
+
+  .oshinagaki{padding:9px 10px 7px}
+  .oshinagaki h2{font-size:10px;letter-spacing:.22em;margin-bottom:7px}
+  .courses{gap:4px}
+  .course{padding:8px 2px 7px;border-radius:3px}
+  .course .num{font-size:8px;letter-spacing:.1em}
+  .course .ja{font-size:14px;letter-spacing:.01em}
+
+  main{padding:8px 10px}
+  .slot-label{font-size:10px;letter-spacing:.22em;margin-bottom:7px}
+  .cabinet{padding:7px;border-radius:6px}
+  .cabinet::before{inset:3px}
+  .card{padding:14px 16px}
+  .seal{width:34px;height:34px;font-size:17px;right:8px;top:8px;border-width:2px}
+
+  footer{flex-wrap:wrap;gap:9px;padding:10px 12px 13px}
+  #spin{order:1;flex:1 1 100%;padding:15px 0;font-size:19px;letter-spacing:.28em;
+    box-shadow:0 4px 0 var(--aka-dk), 0 6px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,200,170,.35)}
+  .side.left{order:2;flex:1 1 auto;font-size:10px}
+  .side.right{order:3;flex:0 0 auto}
+  .side button{padding:8px 11px;font-size:10px}
+  .hint,#statusText{display:none}
+  .modal{padding:12px}
+  .modal .box{padding:18px}
+  .modal textarea{min-height:200px;font-size:12px}
+}
+
+/* 背の低い画面（スマホ横向き・小さいウィンドウ） */
+@media (max-height: 560px){
+  :root{--cardh:clamp(150px,50vh,320px)}
+  header{padding:6px 14px 10px}
+  header::after{height:8px}
+  .brand{font-size:15px}
+  .brand small{display:none}
+  .lantern{width:28px;height:37px}
+  .oshinagaki{padding:7px 12px 5px}
+  .oshinagaki h2{display:none}
+  .course{padding:5px 2px}
+  .course .ja{font-size:14px}
+  .course .num{font-size:8px}
+  .slot-label{display:none}
+  main{padding:6px 12px}
+  .cabinet{padding:6px}
+  footer{padding:7px 12px 9px}
+  .hint{display:none}
+  #spin{padding:9px 30px;font-size:16px}
+  .seal{width:32px;height:32px;font-size:16px;border-width:2px}
+}
+
+/* 背が低く横に広い（スマホ横向き）：お通しは左右2カラムにして文字を大きく保つ */
+@media (max-height: 560px) and (min-width: 720px){
+  .card.otoshi .inner{display:flex;align-items:center;gap:1.1em}
+  .card.otoshi .o-a{flex:0 0 40%}
+  .card.otoshi .o-b{flex:1 1 0;min-width:0;
+    border-left:1px solid rgba(120,90,40,.34);padding-left:1.1em}
+  .card.otoshi .o-div{margin:0 0 .45em}
+  .card.otoshi .o-div::before{display:none}
+  .card.otoshi .o-sub{margin-top:.45em}
+}
+
+@media (prefers-reduced-motion: reduce){
+  header,.lantern,.cabinet.knock,.seal.stamp{animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="lantern"><span>酒</span></div>
+  <div class="brand">
+    居酒屋 わーるどうぉーかー
+    <small>IZAKAYA WORLD WALKER</small>
+  </div>
+  <div class="lantern l2"><span>肴</span></div>
+  <div class="roomtag" id="roomtag">ROOM 1</div>
+</header>
+
+<section class="oshinagaki">
+  <h2>本日のお品書き <em>TODAY'S MENU</em></h2>
+  <div class="courses" id="courses"></div>
+</section>
+
+<main>
+  <div class="stage">
+    <div class="slot-label" id="slotLabel"></div>
+    <div class="cabinet" id="cabinet">
+      <div class="frame"><div class="reel" id="reel"></div></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="side left">
+    <span id="stock"></span>
+    <div class="hint">Space＝回す　／　←→＝お品書き移動</div>
+  </div>
+  <button id="spin">回　す</button>
+  <div class="side right">
+    <span id="statusText"></span>
+    <button id="soundBtn" title="効果音のオン・オフ">🔊 効果音</button>
+    <button id="editBtn">お題を編集</button>
+  </div>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>お題の差し替え（一杯目〜三杯目）</h3>
+    <p>1行に1問。<code>日本語 | English</code> の形式で「 | 」区切りで入力してください。英語を省略すると日本語のみ表示されます。<br>
+    ※ここでの変更は<strong>このブラウザだけ</strong>に保存されます。全ルーム共通にする場合は index.html の POOL_DEFAULT を直接書き換えて再配布してください。</p>
+    <textarea id="editArea" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="resetBtn">初期に戻す</button>
+      <button id="cancelBtn">キャンセル</button>
+      <button id="saveBtn" class="primary">保存して読み込み</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   1. 設定
+   ========================================================================= */
+const EVENT_SEED = 20260824;   // イベント固有の数字。当日まで変えないこと
+const TOTAL_ROOMS = 4;         // ブレイクアウトルームの総数（?rooms= で上書き可）
+
+/* =========================================================================
+   2. お題データ  ★ここを書き換えてください★
+   ========================================================================= */
+
+// お通しの自己紹介（固定・毎回表示）
+const INTRO = {
+  lead:  {ja:"自己紹介をお願いします", en:"Please introduce yourself"},
+  items: {ja:"名前 ／ 出身 ／ 趣味 ／ 職業 など",
+          en:"name / where you're from / hobbies / work, etc."},
+  bridge:{ja:"最後に、この質問にも答えてください", en:"And finally, please answer this question"}
+};
+
+// お通しの軽い質問（運営側で事前入力）
+const OTOSHI = [
+  {ja:"今日の自分を天気で表すと？", en:"If today's mood were weather, what would it be?"},
+  {ja:"最近ハマっているものは？", en:"What are you into these days?"},
+  {ja:"朝型？　夜型？", en:"Morning person or night person?"},
+  {ja:"いる部屋から見えるものを1つ見せて", en:"Show us one thing you can see from where you are"},
+  {ja:"最後に食べたごはんは？", en:"What was the last meal you ate?"},
+  {ja:"自分の名前の意味や由来は？", en:"What does your name mean, or where does it come from?"},
+  {ja:"今週いちばん良かったことは？", en:"What was the best thing that happened this week?"},
+  {ja:"週末はだいたい何をしてる？", en:"What do you usually do on weekends?"},
+  {ja:"得意な料理はある？", en:"Is there a dish you're good at making?"},
+  {ja:"子供の頃のあだ名は？", en:"What was your childhood nickname?"},
+  {ja:"いまの気分を絵文字ひとつで", en:"Describe how you feel right now with one emoji"},
+  {ja:"生まれた街を一言で説明すると？", en:"Describe your hometown in one sentence"}
+];
+
+// 一杯目〜三杯目：参加者から募ったお題（Google Formの回答をここに）
+const POOL_DEFAULT = [
+  {ja:"自分の国について、外国人にいちばん誤解されていることは？", en:"What do foreigners most often get wrong about your country?"},
+  {ja:"日本に来て（または日本を知って）いちばん驚いたことは？", en:"What surprised you most about Japan?"},
+  {ja:"自分の国で「これは過小評価されている」と思う食べ物は？", en:"What food from your country is most underrated?"},
+  {ja:"母国語にあって、他の言語に訳しにくい言葉は？", en:"Is there a word in your language that's hard to translate?"},
+  {ja:"子供の頃の夢は？　いまの夢は？", en:"What did you want to be as a kid? And now?"},
+  {ja:"これまでで一番大きな決断は？", en:"What's the biggest decision you've ever made?"},
+  {ja:"自分の国の学校生活で、たぶん他の国と違うことは？", en:"What's unique about school life in your country?"},
+  {ja:"旅先で起きた予想外のできごとは？", en:"What's the most unexpected thing that happened while traveling?"},
+  {ja:"誰かに言われて、今でも覚えている言葉は？", en:"What's something someone said that has stayed with you?"},
+  {ja:"自分の国の「ふつうの朝ごはん」は？", en:"What does a typical breakfast look like in your country?"},
+  {ja:"1年間どこにでも住めるとしたら、どこに住む？", en:"If you could live anywhere for a year, where would it be?"},
+  {ja:"最近、考えが変わったことは？", en:"What's something you changed your mind about recently?"},
+  {ja:"自分の国では人気だけど、海外ではあまり知られていないものは？", en:"What's popular in your country but unknown elsewhere?"},
+  {ja:"お金では買えないもので、いま一番ほしいものは？", en:"What do you want most that money can't buy?"},
+  {ja:"自分の国のあいさつで、説明が必要なものは？", en:"Is there a greeting in your culture that needs explaining?"},
+  {ja:"人生で一番おいしかった食事は？　どこで、誰と？", en:"What's the best meal of your life? Where, and with whom?"},
+  {ja:"昔は苦手だったのに、好きになったものは？", en:"What's something you used to dislike but now love?"},
+  {ja:"自分の国の若い人が、いま夢中になっていることは？", en:"What are young people in your country into right now?"},
+  {ja:"10年前の自分に一言かけるなら？", en:"What would you say to yourself 10 years ago?"},
+  {ja:"言葉が通じなくても、なんとかなった経験は？", en:"Tell us about a time you got by without a common language"},
+  {ja:"自分の国では、時間を守ることにどれくらい厳しい？", en:"How strict is your country about being on time?"},
+  {ja:"いつか挑戦してみたいことは？", en:"What's something you want to try someday?"},
+  {ja:"自分の国の映画か音楽を1つおすすめするなら？", en:"Recommend one film or song from your country"},
+  {ja:"「これがあると自分の国だな」と感じる音や匂いは？", en:"What sound or smell instantly says 'home' to you?"},
+  {ja:"最近、心から笑ったのはどんなとき？", en:"When was the last time you laughed really hard?"},
+  {ja:"自分の国のお祝いの仕方で、自慢したいことは？", en:"How does your country celebrate? What are you proud of?"}
+];
+
+// シメ（固定）
+const SHIME = {
+  ja:"今日話した中で、いちばん面白かった・興味深かった話は？",
+  en:"Of everything we talked about today, what was the most interesting?"
+};
+
+/* =========================================================================
+   3. 効果音（WebAudio・外部ファイルなし）
+   ========================================================================= */
+// localStorage が使えない環境（プライベートモード等）でも落ちないようにする
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+let ac = null, master = null;
+let soundOn = store.get("iww_sound") !== "off";
+
+function initAudio(){
+  if(ac) { if(ac.state === "suspended") ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  ac = new AC();
+  master = ac.createGain();
+  master.gain.value = 0.5;
+  master.connect(ac.destination);
+}
+
+// 木の音（拍子木・リールのカチカチ）
+function wood(at, {gain=0.4, freq=1700, q=4, dur=0.055, decay=7} = {}){
+  if(!ac) return;
+  const n = Math.floor(ac.sampleRate * dur);
+  const buf = ac.createBuffer(1, n, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay);
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
+  const g = ac.createGain(); g.gain.value = gain;
+  src.connect(bp); bp.connect(g); g.connect(master);
+  src.start(at);
+}
+
+// 鈴（お題が決まった瞬間のきらめき）
+function bell(at, gain = 0.16){
+  if(!ac) return;
+  [2180, 3270, 4380].forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = f * (1 + (Math.random() - .5) * .006);
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(gain / (i + 1.4), at + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 1.5 - i * 0.28);
+    o.connect(g); g.connect(master);
+    o.start(at); o.stop(at + 1.6);
+  });
+}
+
+// 太鼓のような低い衝撃音（枠が受け止める音）
+function thud(at, gain = 0.34){
+  if(!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(165, at);
+  o.frequency.exponentialRampToValueAtTime(48, at + 0.16);
+  g.gain.setValueAtTime(gain, at);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+  o.connect(g); g.connect(master);
+  o.start(at); o.stop(at + 0.32);
+}
+
+const SPIN_MS = 1900;
+
+// 回転中のカチカチ。実際の減速カーブに合わせて間隔が広がっていく
+function playSpinSound(){
+  if(!soundOn || !ac) return;
+  const t0 = ac.currentTime + 0.02, D = SPIN_MS / 1000, N = 26;
+  for(let i = 1; i <= N; i++){
+    const p = i / N;                       // 進んだ距離の割合
+    const t = 1 - Math.pow(1 - p, 1 / 2.6); // 減速カーブの逆関数 ＝ 鳴らす時刻
+    wood(t0 + t * D * 0.985, {gain: 0.16 + 0.1 * (1 - p), freq: 2300 - 500 * p, q: 7, dur: 0.03, decay: 12});
+  }
+}
+
+// 停止時：拍子木を「カン、カンッ」＋衝撃＋鈴
+function playStopSound(){
+  if(!soundOn || !ac) return;
+  const t = ac.currentTime;
+  thud(t, 0.32);
+  wood(t,         {gain: 0.55, freq: 1500, q: 2.4, dur: 0.09, decay: 5});
+  wood(t + 0.115, {gain: 0.62, freq: 1250, q: 2.0, dur: 0.13, decay: 4});
+  bell(t + 0.16);
+}
+
+/* =========================================================================
+   4. コース定義とお題の配り方
+   ========================================================================= */
+const COURSES = [
+  {id:"otoshi", num:"零", ja:"お通し", en:"OTOSHI / Warm-up", type:"otoshi", label:"自己紹介 ＋ 軽い質問", seal:"通"},
+  {id:"cup1",   num:"壱", ja:"一杯目", en:"1st DRINK",        type:"pool",   label:"参加者から募ったお題", seal:"壱"},
+  {id:"cup2",   num:"弐", ja:"二杯目", en:"2nd DRINK",        type:"pool",   label:"参加者から募ったお題", seal:"弐"},
+  {id:"cup3",   num:"参", ja:"三杯目", en:"3rd DRINK",        type:"pool",   label:"参加者から募ったお題", seal:"参"},
+  {id:"shime",  num:"締", ja:"シメ",   en:"SHIME / Closing",  type:"shime",  label:"最後の一問",           seal:"締"}
+];
+
+const params = new URLSearchParams(location.search);
+const ROOM  = Math.max(1, parseInt(params.get("room")  || "1", 10) || 1);
+const ROOMS = Math.max(1, parseInt(params.get("rooms") || TOTAL_ROOMS, 10) || TOTAL_ROOMS);
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(arr, seed){
+  const rnd = mulberry32(seed), a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function loadPool(){
+  try{
+    const raw = store.get("iww_pool");
+    if(raw){ const p = JSON.parse(raw); if(Array.isArray(p) && p.length) return p; }
+  }catch(e){}
+  return POOL_DEFAULT;
+}
+
+let poolDeck = [], otoshiDeck = [], myAlloc = 0;
+
+// 全ルーム共通の並びを作り、ルーム番号でストライド分配 → ルーム間で重複しない
+function buildDecks(){
+  const master = seededShuffle(loadPool(), EVENT_SEED);
+  const mine = master.filter((_, i) => i % ROOMS === (ROOM - 1));
+  const rest = master.filter((_, i) => i % ROOMS !== (ROOM - 1));
+  poolDeck = mine.concat(seededShuffle(rest, EVENT_SEED + ROOM * 977)); // 尽きたら他ルーム分から補充
+  myAlloc = mine.length;
+  otoshiDeck = seededShuffle(OTOSHI, EVENT_SEED + ROOM * 31);
+}
+buildDecks();
+
+const state = {idx:0, drawn:{}, spinning:false};
+
+/* =========================================================================
+   5. 描画
+   ========================================================================= */
+const reel = document.getElementById("reel");
+const frame = document.querySelector(".frame");
+const cabinet = document.getElementById("cabinet");
+
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function makeCard(kind, q, opts){
+  opts = opts || {};
+  const cls = [kind === "shime" ? "shime" : "", opts.placeholder ? "placeholder" : ""].join(" ");
+  const seal = opts.seal
+    ? `<div class="seal${opts.stamp ? " stamp" : ""}">${esc(opts.seal)}</div>` : "";
+
+  if(kind === "otoshi"){
+    return `<div class="card otoshi ${cls}">${seal}<div class="inner">
+      <div class="o-a">
+        <div class="o-lead"><span class="o-step">1</span>${esc(INTRO.lead.ja)}</div>
+        <div class="o-lead-en">${esc(INTRO.lead.en)}</div>
+        <div class="o-sub">${esc(INTRO.items.ja)}</div>
+        <div class="o-sub-en">${esc(INTRO.items.en)}</div>
+      </div>
+      <div class="o-b">
+        <div class="o-div"><span><span class="o-step">2</span>${esc(INTRO.bridge.ja)}<em>${esc(INTRO.bridge.en)}</em></span></div>
+        <div class="o-q">「${esc(q.ja)}」</div>
+        ${q.en ? `<div class="o-q-en">${esc(q.en)}</div>` : ""}
+      </div>
+    </div></div>`;
+  }
+  return `<div class="card ${cls}">${seal}<div class="inner">
+    <div class="ja">${esc(q.ja)}</div>
+    ${q.en ? `<div class="en">${esc(q.en)}</div>` : ""}
+  </div></div>`;
+}
+
+// 幅と高さの両方を見て基準サイズを決める（スマホ縦・横どちらでも破綻しないように）
+const baseFontPx = () =>
+  Math.min(58, Math.max(17, Math.min(window.innerWidth * 0.045, window.innerHeight * 0.062)));
+
+function fitCards(){
+  const h = frame.getBoundingClientRect().height;
+  reel.querySelectorAll(".card").forEach(card => {
+    const inner = card.querySelector(".inner");
+    // お通しは中の文字が em で細かく分かれているぶん、基準を大きく取る
+    let size = baseFontPx() * (card.classList.contains("otoshi") ? 2.5 : 1.5), guard = 0;
+    inner.style.fontSize = size + "px";
+    while(inner.scrollHeight > h - 30 && size > 13 && guard++ < 120){
+      size -= 1.5;
+      inner.style.fontSize = size + "px";
+    }
+  });
+}
+
+function show(kind, q, opts){
+  reel.style.transition = "none";
+  reel.classList.remove("spinning");
+  reel.style.transform = "translateY(0)";
+  reel.innerHTML = makeCard(kind, q, opts);
+  fitCards();
+}
+
+function spinTo(kind, q, opts){
+  if(state.spinning) return;
+  const h = frame.getBoundingClientRect().height;
+  const cur = reel.querySelector(".card");
+  const curHTML = cur ? cur.outerHTML : makeCard(kind, {ja:"", en:""});
+  const src = kind === "otoshi" ? OTOSHI : loadPool().concat(OTOSHI);
+
+  const fillers = [];
+  for(let i = 0; i < 5; i++){
+    fillers.push(makeCard(kind, src[Math.floor(Math.random() * src.length)]));
+  }
+
+  state.spinning = true;
+  document.body.classList.add("spinning");
+  updateControls();
+
+  reel.style.transition = "none";
+  reel.style.transform = "translateY(0)";
+  reel.innerHTML = curHTML + fillers.join("") + makeCard(kind, q, opts);
+  fitCards();
+  void reel.offsetHeight;
+
+  reel.classList.add("spinning");
+  reel.style.transition = `transform ${SPIN_MS}ms cubic-bezier(.16,.86,.26,1)`;
+  reel.style.transform = `translateY(${-6 * h}px)`;
+  playSpinSound();
+
+  const done = e => {
+    if(e && e.propertyName !== "transform") return;
+    reel.removeEventListener("transitionend", done);
+    state.spinning = false;
+    document.body.classList.remove("spinning");
+    show(kind, q, Object.assign({}, opts, {stamp:true}));   // 朱印を押す
+    cabinet.classList.remove("knock"); void cabinet.offsetWidth;
+    cabinet.classList.add("knock");
+    playStopSound();
+    updateControls();
+  };
+  reel.addEventListener("transitionend", done);
+  setTimeout(() => { if(state.spinning) done(); }, SPIN_MS + 500);  // 保険
+}
+
+/* ---------- お品書き ---------- */
+const coursesEl = document.getElementById("courses");
+COURSES.forEach((c, i) => {
+  const el = document.createElement("div");
+  el.className = "course";
+  el.innerHTML = `<div class="num">${c.num}</div><div class="ja">${c.ja}</div><div class="en">${c.en}</div>`;
+  el.addEventListener("click", () => goto(i));
+  coursesEl.appendChild(el);
+});
+function renderCourses(){
+  [...coursesEl.children].forEach((el, i) => {
+    el.classList.toggle("active", i === state.idx);
+    el.classList.toggle("done", i !== state.idx && !!state.drawn[COURSES[i].id]);
+  });
+}
+
+/* ---------- 抽選 ---------- */
+function draw(course, redraw){
+  if(course.type === "shime") return SHIME;
+  const deck = course.type === "otoshi" ? otoshiDeck : poolDeck;
+  if(redraw && state.drawn[course.id]) deck.push(state.drawn[course.id]); // 引き直した分は山札の一番下へ
+  if(!deck.length) return {ja:"お題がなくなりました", en:"No questions left"};
+  if(course.type === "pool" && myAlloc > 0) myAlloc--;
+  return deck.shift();
+}
+
+function goto(i){
+  if(state.spinning) return;
+  state.idx = i;
+  const c = COURSES[i];
+  document.getElementById("slotLabel").textContent = c.label;
+
+  if(c.type === "shime"){
+    state.drawn[c.id] = SHIME;
+    show("shime", SHIME, {seal:c.seal});
+  }else if(state.drawn[c.id]){
+    show(c.type === "otoshi" ? "otoshi" : "q", state.drawn[c.id], {seal:c.seal});
+  }else if(c.type === "otoshi"){
+    show("otoshi", {ja:"・　・　・", en:""}, {placeholder:true});
+  }else{
+    show("q", {ja:"ボタンを押してお題を引いてください", en:"Press the button to draw a question"},
+         {placeholder:true});
+  }
+  renderCourses();
+  updateControls();
+}
+
+function spin(){
+  if(state.spinning) return;
+  initAudio();
+  const c = COURSES[state.idx];
+  if(c.type === "shime") return;
+  const item = draw(c, !!state.drawn[c.id]);
+  state.drawn[c.id] = item;
+  spinTo(c.type === "otoshi" ? "otoshi" : "q", item, {seal:c.seal});
+}
+
+/* ---------- コントロール ---------- */
+const spinBtn = document.getElementById("spin");
+function updateControls(){
+  const c = COURSES[state.idx], drawn = state.drawn[c.id];
+  if(c.type === "shime"){
+    spinBtn.disabled = true;
+    spinBtn.textContent = "固定のお題";
+  }else{
+    spinBtn.disabled = state.spinning;
+    spinBtn.textContent = state.spinning ? "…" : drawn ? "引き直す" : "回　す";
+  }
+  document.getElementById("stock").textContent = myAlloc > 0
+    ? `この部屋のお題 残り ${myAlloc} 問`
+    : `予備のお題から補充中（残り ${poolDeck.length} 問）`;
+  document.getElementById("statusText").textContent =
+    (!state.spinning && c.type !== "shime" && drawn) ? "気に入らなければ引き直せます" : "";
+}
+
+spinBtn.addEventListener("click", spin);
+document.addEventListener("keydown", e => {
+  if(document.getElementById("modal").classList.contains("open")) return;
+  if(e.code === "Space" || e.code === "Enter"){ e.preventDefault(); if(!spinBtn.disabled) spin(); }
+  if(e.code === "ArrowRight" && state.idx < COURSES.length - 1) goto(state.idx + 1);
+  if(e.code === "ArrowLeft"  && state.idx > 0) goto(state.idx - 1);
+});
+window.addEventListener("resize", () => { if(!state.spinning) fitCards(); });
+
+/* ---------- 効果音トグル ---------- */
+const soundBtn = document.getElementById("soundBtn");
+function renderSound(){
+  soundBtn.textContent = soundOn ? "🔊 効果音" : "🔇 効果音";
+  soundBtn.classList.toggle("off", !soundOn);
+}
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn;
+  store.set("iww_sound", soundOn ? "on" : "off");
+  renderSound();
+  if(soundOn){ initAudio(); if(ac) wood(ac.currentTime, {gain:0.4, freq:1400, q:2.4, dur:0.09, decay:5}); }
+});
+renderSound();
+
+/* ---------- 編集モーダル ---------- */
+const modal = document.getElementById("modal");
+const area = document.getElementById("editArea");
+document.getElementById("editBtn").addEventListener("click", () => {
+  area.value = loadPool().map(q => q.en ? `${q.ja} | ${q.en}` : q.ja).join("\n");
+  modal.classList.add("open"); area.focus();
+});
+document.getElementById("cancelBtn").addEventListener("click", () => modal.classList.remove("open"));
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const list = area.value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+    const p = l.split("|");
+    return {ja:(p[0] || "").trim(), en:(p[1] || "").trim()};
+  }).filter(q => q.ja);
+  if(!list.length){ alert("お題が1つもありません"); return; }
+  store.set("iww_pool", JSON.stringify(list));
+  location.reload();
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if(confirm("初期のお題に戻します。よろしいですか？")){
+    store.del("iww_pool"); location.reload();
+  }
+});
+
+/* ---------- 起動 ---------- */
+document.getElementById("roomtag").textContent = `ROOM ${ROOM}`;
+goto(0);
+</script>
+</body>
+</html>
